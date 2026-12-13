@@ -1,0 +1,11 @@
+{
+  "name": "FluxLearn",
+  "short_name": "FluxLearn",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0284C7",
+  "description": "Interactive Electronics Learning & Simulation Platform",
+  "orientation": "any",
+  "prefer_related_applications": false
+}

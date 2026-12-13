@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // User profile & aggregate completion summary
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'photoURL',
+          'updatedAt',
+          'createdAt',
+          'completionSummary'
+        ]);
+      allow delete: if isOwner(userId);
+
+      // Progress docs: 'basics' (Basics of Electronics) and 'concepts' (Analog & Digital stage completion)
+      match /progress/{docId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && (docId == 'basics' || docId == 'concepts');
+        allow delete: if isOwner(userId);
+      }
+
+      // Per-topic MCQ progress & answers (25 MCQs per topic)
+      match /mcqProgress/{circuitId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && circuitId.size() <= 80
+          && request.resource.data.keys().hasAll([
+            'circuitId',
+            'selectedAnswers',
+            'answeredCount',
+            'correctCount',
+            'totalCount',
+            'updatedAt'
+          ])
+          && request.resource.data.answeredCount is int
+          && request.resource.data.correctCount is int
+          && request.resource.data.totalCount is int;
+        allow delete: if isOwner(userId);
+      }
+
+      // Saved Electro-Ground projects (Unified workbench, Logic Gate Diagram, Board Simulation)
+      match /electroGroundProjects/{projectId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && projectId.size() <= 100
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 120
+          && request.resource.data.mode in ['unified', 'analog', 'logic-diagram', 'board-sim']
+          && request.resource.data.payload is string
+          && request.resource.data.payload.size() <= 600000;
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}
