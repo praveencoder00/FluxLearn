@@ -31,7 +31,7 @@ const MAX_MESSAGE_LENGTH = 4000;
 
 export const AI_TUTOR_API_BASE = (
   (import.meta.env.VITE_AI_TUTOR_API_URL as string | undefined)?.trim() ||
-  'http://127.0.0.1:8000'
+  'https://flux-learn-pearl.vercel.app'
 ).replace(/\/+$/, '');
 
 export const AI_TUTOR_CHAT_ENDPOINT = `${AI_TUTOR_API_BASE}/api/assistant/chat`;
@@ -169,7 +169,7 @@ export async function sendAiTutorMessage(
       throw err;
     }
     throw new AiTutorApiError(
-      `Could not reach the AI Tutor backend at ${AI_TUTOR_API_BASE}. Make sure the FastAPI server is running locally and try again.`,
+      `Could not reach the AI Tutor backend at ${AI_TUTOR_API_BASE}. Make sure the backend server is reachable and allows CORS from this origin, then try again.`,
       { isNetworkError: true },
     );
   }
